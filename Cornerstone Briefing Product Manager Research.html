@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cornerstone OnDemand — Skills Domain Deep Dive | Harshit Mittal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface-2: #1a1a26;
+  --surface-3: #22222f;
+  --accent: #6366f1;
+  --accent-light: #818cf8;
+  --accent-glow: rgba(99, 102, 241, 0.15);
+  --green: #34d399;
+  --green-bg: rgba(52, 211, 153, 0.08);
+  --red: #f87171;
+  --red-bg: rgba(248, 113, 113, 0.08);
+  --amber: #fbbf24;
+  --amber-bg: rgba(251, 191, 36, 0.08);
+  --cyan: #22d3ee;
+  --text: #e2e8f0;
+  --text-dim: #94a3b8;
+  --text-faint: #64748b;
+  --border: rgba(255,255,255,0.06);
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--accent); color: white; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 2rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+nav .logo { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--accent-light); }
+nav ul { list-style: none; display: flex; gap: 1.5rem; }
+nav a { color: var(--text-dim); text-decoration: none; font-size: 0.82rem; font-weight: 500; transition: color 0.2s; }
+nav a:hover { color: var(--accent-light); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center;
+  padding: 6rem 2rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; top: -40%; left: -20%; width: 140%; height: 180%;
+  background: radial-gradient(ellipse at 30% 50%, rgba(99,102,241,0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 70% 30%, rgba(34,211,238,0.05) 0%, transparent 50%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 1rem;
+  background: var(--accent-glow);
+  border: 1px solid rgba(99,102,241,0.2);
+  border-radius: 100px;
+  font-size: 0.75rem; font-weight: 600;
+  color: var(--accent-light);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 2rem;
+  position: relative;
+}
+.hero h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.15;
+  color: white;
+  max-width: 800px;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+.hero h1 span { color: var(--accent-light); }
+.hero p {
+  font-size: 1.1rem;
+  color: var(--text-dim);
+  max-width: 600px;
+  margin-bottom: 3rem;
+  position: relative;
+}
+.hero-meta {
+  display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center;
+  position: relative;
+}
+.hero-meta-item {
+  text-align: center;
+}
+.hero-meta-item .num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem; color: white;
+}
+.hero-meta-item .label { font-size: 0.75rem; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* SECTIONS */
+section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+.section-label {
+  font-size: 0.7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.15em;
+  color: var(--accent-light);
+  margin-bottom: 0.75rem;
+}
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  color: white;
+  margin-bottom: 1rem;
+}
+.section-subtitle {
+  font-size: 1rem; color: var(--text-dim);
+  max-width: 700px;
+  margin-bottom: 3rem;
+}
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+
+/* CARDS */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.75rem;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.card:hover {
+  border-color: rgba(99,102,241,0.25);
+  transform: translateY(-2px);
+}
+.card-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+}
+.card h3 {
+  font-size: 1.05rem; font-weight: 600;
+  margin-bottom: 0.6rem; color: white;
+}
+.card p { font-size: 0.88rem; color: var(--text-dim); }
+
+/* PAIN POINT CARDS */
+.pain-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.75rem;
+  margin-bottom: 1.25rem;
+  border-left: 3px solid var(--red);
+}
+.pain-card h3 {
+  font-size: 1rem; font-weight: 600; color: white;
+  margin-bottom: 0.5rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.pain-card .severity {
+  font-size: 0.65rem; font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.severity-high { background: var(--red-bg); color: var(--red); }
+.severity-med { background: var(--amber-bg); color: var(--amber); }
+.pain-card .source { font-size: 0.75rem; color: var(--text-faint); margin-bottom: 0.5rem; font-style: italic; }
+.pain-card p { font-size: 0.88rem; color: var(--text-dim); }
+
+/* SOLUTION CARDS */
+.solution-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 1.25rem;
+  border-left: 3px solid var(--green);
+  position: relative;
+}
+.solution-card h3 {
+  font-size: 1.1rem; font-weight: 700; color: white;
+  margin-bottom: 0.25rem;
+}
+.solution-card .tagline {
+  font-size: 0.8rem; color: var(--accent-light); font-weight: 500;
+  margin-bottom: 1rem;
+}
+.solution-card p { font-size: 0.88rem; color: var(--text-dim); margin-bottom: 0.75rem; }
+.solution-card ul {
+  list-style: none; padding: 0;
+}
+.solution-card li {
+  font-size: 0.85rem; color: var(--text-dim);
+  padding: 0.3rem 0;
+  padding-left: 1.2rem;
+  position: relative;
+}
+.solution-card li::before {
+  content: '→';
+  position: absolute; left: 0;
+  color: var(--green);
+  font-weight: 700;
+}
+.solution-card .impact {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--green-bg);
+  border-radius: 8px;
+  font-size: 0.8rem; color: var(--green);
+  font-weight: 600;
+}
+
+/* COMPETITIVE TABLE */
+.comp-table-wrap {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+thead th {
+  background: var(--surface-2);
+  padding: 0.9rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+thead th:first-child { border-radius: 12px 0 0 0; }
+thead th:last-child { border-radius: 0 12px 0 0; }
+td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-dim);
+  vertical-align: top;
+}
+td:first-child { color: white; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* FIT SECTION */
+.fit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+@media (max-width: 700px) { .fit-grid { grid-template-columns: 1fr; } }
+.fit-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+.fit-card .req {
+  font-size: 0.82rem; color: var(--text-dim);
+  margin-bottom: 0.4rem;
+}
+.fit-card .match {
+  font-size: 0.85rem; color: var(--green);
+  font-weight: 500;
+}
+.fit-card .req-label {
+  font-size: 0.65rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin-bottom: 0.5rem;
+}
+
+/* TIMELINE */
+.timeline {
+  position: relative;
+  padding-left: 2rem;
+}
+.timeline::before {
+  content: '';
+  position: absolute; left: 7px; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--accent), var(--green));
+}
+.timeline-item {
+  position: relative;
+  margin-bottom: 2rem;
+  padding-left: 1.5rem;
+}
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -2rem;
+  top: 0.35rem;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--bg);
+}
+.timeline-item .date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; color: var(--accent-light);
+  margin-bottom: 0.25rem;
+}
+.timeline-item h4 { font-size: 0.95rem; color: white; margin-bottom: 0.3rem; }
+.timeline-item p { font-size: 0.85rem; color: var(--text-dim); }
+
+/* CTA */
+.cta-section {
+  text-align: center;
+  padding: 5rem 2rem;
+  position: relative;
+}
+.cta-section::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, var(--accent-glow), transparent 70%);
+  pointer-events: none;
+}
+.cta-box {
+  background: var(--surface);
+  border: 1px solid rgba(99,102,241,0.2);
+  border-radius: 16px;
+  padding: 3rem;
+  max-width: 700px;
+  margin: 0 auto;
+  position: relative;
+}
+.cta-box h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.8rem; color: white;
+  margin-bottom: 0.75rem;
+}
+.cta-box p { color: var(--text-dim); font-size: 0.95rem; margin-bottom: 1.5rem; }
+
+/* FOOTER */
+footer {
+  text-align: center;
+  padding: 2rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+
+/* Utility */
+.tag {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  background: var(--surface-3);
+  border-radius: 6px;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-weight: 500;
+  margin: 0.15rem 0.15rem;
+}
+.highlight-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin: 2rem 0;
+}
+.highlight-box h4 { font-size: 0.95rem; color: white; margin-bottom: 0.5rem; }
+.highlight-box p { font-size: 0.85rem; color: var(--text-dim); }
+
+@media (max-width: 600px) {
+  nav ul { display: none; }
+  section { padding: 3rem 1rem; }
+  .card-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">CSOD Skills Briefing</div>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#skills">Skills Product</a></li>
+    <li><a href="#pains">Pain Points</a></li>
+    <li><a href="#solutions">Solutions</a></li>
+    <li><a href="#fit">My Fit</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🔍 Deep Research Briefing</div>
+  <h1>Cornerstone OnDemand: <span>Skills Domain</span> Deep Dive</h1>
+  <p>A strategic analysis for outreach to Cornerstone's hiring manager — covering the product, customer pain points, competitive landscape, and actionable solution proposals.</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <div class="num">7,000+</div>
+      <div class="label">Customers</div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="num">140M+</div>
+      <div class="label">Users</div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="num">53K+</div>
+      <div class="label">Skills in Ontology</div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="num">180+</div>
+      <div class="label">Countries</div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- SECTION 1: COMPANY OVERVIEW -->
+<section id="overview">
+  <div class="section-label">01 — Company Context</div>
+  <h2 class="section-title">What is Cornerstone OnDemand?</h2>
+  <p class="section-subtitle">From LMS pioneer to AI-powered workforce agility platform — understanding where Cornerstone sits today and where it's headed.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon" style="background: var(--accent-glow); color: var(--accent-light);">🏢</div>
+      <h3>The Company</h3>
+      <p>Founded 1999 in Santa Monica, CA. Acquired by Clearlake Capital in 2021 (went private). Now rebranded under <strong>Cornerstone Galaxy</strong> — a unified AI-powered workforce agility platform spanning Learning, Performance, Recruiting, and Skills Intelligence. Serves 7,000+ orgs across healthcare, financial services, manufacturing, government, and more.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background: var(--green-bg); color: var(--green);">🧩</div>
+      <h3>Product Suite</h3>
+      <p><strong>Cornerstone Learn</strong> — LMS + LXP for compliance and upskilling. <strong>Cornerstone Elevate</strong> — Performance, succession, and internal mobility. <strong>Cornerstone Transform</strong> — SkyHive-powered skills transformation & workforce planning. <strong>Skills Graph</strong> — AI-powered skills ontology (53K+ skills) that connects all products.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background: var(--amber-bg); color: var(--amber);">🚀</div>
+      <h3>Strategic Direction (2025–2026)</h3>
+      <p>Cornerstone is going all-in on <strong>skills as the connective tissue</strong> across Galaxy. Key bets: Galaxy AI agents (learner, admin, content), Adaptive Learning Agent, AgentReady for compliant AI agents, Immerse Companion (XR coaching), and unified navigation across products. March 2026 release introduced "My Learning" — a unified view connecting skills, goals, and compliance.</p>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <h4>💡 Why This Role Exists Now</h4>
+    <p>Cornerstone's entire strategy hinges on "skills as the universal language of growth." The Senior PM for Skills is responsible for the engine that powers everything — from learning recommendations and career pathing to recruiting and workforce planning. The company is mid-transformation from a legacy LMS to an AI-first skills platform, and this role is at the epicenter. They need someone who can bridge the gap between the ambitious AI vision and the real-world admin/user experience that customers are struggling with today.</p>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- SECTION 2: SKILLS PRODUCT DEEP DIVE -->
+<section id="skills">
+  <div class="section-label">02 — Product Deep Dive</div>
+  <h2 class="section-title">How Skills Work in Cornerstone Galaxy</h2>
+  <p class="section-subtitle">The Skills Graph is the backbone of Cornerstone's platform — an AI-powered ontology that connects people, roles, content, and career paths.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon" style="background: rgba(34,211,238,0.1); color: var(--cyan);">🧠</div>
+      <h3>Skills Graph / Ontology</h3>
+      <p>Built on Clustree technology (acquired 2020). Contains 53,000+ unique skills in 35 languages, pulled from 250M+ job roles globally. Goes beyond a flat taxonomy — it's an <strong>ontology</strong> with cross-domain skill relationships (e.g., how sales skills relate to marketing skills). AI auto-detects skills from profiles, job titles, training history, and resumes.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background: rgba(34,211,238,0.1); color: var(--cyan);">👤</div>
+      <h3>Employee Skill Profiles</h3>
+      <p>Each employee gets a personalized skill profile based on their job title + resume. Self-assessments let users rate proficiency, interest, and enjoyment. Peer/manager assessments add validation. Users can mute irrelevant skills. Skills are linked to development plans, career paths, and learning content recommendations.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background: rgba(34,211,238,0.1); color: var(--cyan);">🔗</div>
+      <h3>Skills as Connective Tissue</h3>
+      <p>Skills connect to: <strong>Learning</strong> (auto-tag content, recommend courses), <strong>Performance</strong> (skill gap analysis, competency models), <strong>Career Pathing</strong> (show paths between roles based on skill proximity), <strong>Recruiting</strong> (resume skill extraction, smart job matching), and <strong>Workforce Planning</strong> (org-level skills heat maps).</p>
+    </div>
+    <div class="card">
+      <div class="card-icon" style="background: rgba(34,211,238,0.1); color: var(--cyan);">🤖</div>
+      <h3>AI Layer (2025–2026)</h3>
+      <p><strong>Galaxy AI</strong> powers the skills engine with: automatic content tagging, adaptive learning agents, AI-driven career recommendations, resume skill extraction, and the new Adaptive Learning Agent + Course Assistant from the March 2026 release. Cornerstone is also building "AgentReady" to train and certify AI agents for compliance.</p>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <h4>🔑 Key User Personas for Skills Domain</h4>
+    <p><strong>Employee:</strong> Discovers skills, self-assesses, gets learning recommendations, explores career paths. <strong>Manager:</strong> Views team skill profiles, identifies gaps, assigns development plans. <strong>Admin:</strong> Configures skills taxonomy, maps skills to roles, generates skills reports, manages compliance. <strong>HR/L&D Leader:</strong> Uses org-wide skills analytics for workforce planning and investment decisions.</p>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- SECTION 3: CUSTOMER PAIN POINTS -->
+<section id="pains">
+  <div class="section-label">03 — Customer Pain Points</div>
+  <h2 class="section-title">Where Customers Are Struggling</h2>
+  <p class="section-subtitle">Synthesized from G2, Gartner Peer Insights, Capterra, Reddit, and 100+ review analysis — these are the recurring themes specifically relevant to the Skills PM role.</p>
+
+  <div class="pain-card">
+    <h3>
+      <span>1. Admin UX Is Overwhelmingly Complex</span>
+      <span class="severity severity-high">Critical</span>
+    </h3>
+    <div class="source">G2 Reviews, Gartner Peer Insights, Reddit, WeReadReviews</div>
+    <p>Admins consistently describe the platform as "incredibly clunky" and "click-heavy." The admin side requires extensive training and often a dedicated admin team. UI feels stuck in the early 2010s in some areas — mismatched modern and legacy sections. Custom pages require HTML knowledge. One reviewer noted you need "a PhD in UX" to perform basic tasks. This directly impacts skills configuration — setting up skills taxonomies, mapping skills to roles, and managing competency models is admin-heavy work.</p>
+  </div>
+
+  <div class="pain-card">
+    <h3>
+      <span>2. Skills Ontology Isn't Deep Enough for Purpose-Built Use</span>
+      <span class="severity severity-high">Critical</span>
+    </h3>
+    <div class="source">Fuel50 Competitive Analysis, Industry Comparisons</div>
+    <p>While Cornerstone's ontology has 53K+ skills, competitors like Fuel50 emphasize their ontology is "built and maintained by I/O psychologists and data scientists" — not just scraped from job postings. The criticism: Cornerstone's skills management is "a module within a larger suite, not the platform's primary focus" and "the skills ontology isn't as deep or expert-maintained as purpose-built alternatives." For customers whose primary need is skills intelligence, this gap matters.</p>
+  </div>
+
+  <div class="pain-card">
+    <h3>
+      <span>3. Acquired Products Don't Play Well Together</span>
+      <span class="severity severity-high">Critical</span>
+    </h3>
+    <div class="source">Gartner Peer Insights</div>
+    <p>Cornerstone has grown through acquisitions (Clustree, SkyHive, Saba, etc.) and reviewers note: "the same word may appear throughout the system but mean different things in different cases." Features from different products "do not always play well together" — causing unexpected behaviors. For Skills, this means the ontology from Clustree, the mobility tools from SkyHive, and the core LMS don't always deliver a unified experience.</p>
+  </div>
+
+  <div class="pain-card">
+    <h3>
+      <span>4. Reporting Is Confusing and Limited</span>
+      <span class="severity severity-med">High</span>
+    </h3>
+    <div class="source">Capterra, G2</div>
+    <p>Multiple reviewers flag "reporting can be confusing and clunky." For skills specifically, organizations need to answer: "What skills do we have? Where are the gaps? How is training impacting skill development?" The current reporting doesn't make it easy to connect learning completion → skill proficiency → business outcome. The March 2026 release acknowledges this gap with the new Galaxy Admin Dashboard.</p>
+  </div>
+
+  <div class="pain-card">
+    <h3>
+      <span>5. Learner UX Undermines Skills Adoption</span>
+      <span class="severity severity-med">High</span>
+    </h3>
+    <div class="source">G2 (July 2025 review)</div>
+    <p>A scathing July 2025 review: the learner interface is "not logical at all," essential buttons aren't clear, and relaunching completed courses requires a confusing approval flow. If the basic learning experience is broken, employees won't engage with the skills layer that sits on top of it — skill profiles go stale, self-assessments don't happen, and the whole skills strategy collapses.</p>
+  </div>
+
+  <div class="pain-card">
+    <h3>
+      <span>6. Employee Adoption of Skills Profiles Is Low</span>
+      <span class="severity severity-med">High</span>
+    </h3>
+    <div class="source">Cornerstone's Own Research, Industry Analysis</div>
+    <p>Cornerstone's own research shows 80% of organizations still rely on word-of-mouth to identify employee skills. Even with the Skills Graph available, getting employees to actually build and maintain their profiles remains a fundamental challenge. Without rich skill data, the AI recommendations and gap analysis fall flat. Gainwell's case study shows it's possible (80% profile completion in 6 months), but it requires significant change management effort.</p>
+  </div>
+
+  <div class="pain-card">
+    <h3>
+      <span>7. Skills-to-Performance Connection Is Weak</span>
+      <span class="severity severity-med">High</span>
+    </h3>
+    <div class="source">March 2026 Release Notes, Customer Reviews</div>
+    <p>The March 2026 release explicitly states this was "one of three things customers have been asking for: a clear connection between learning, skills, and goals." For years, completing a course was just a checkbox — there was no clear path from training → skill mastery → performance outcome. The new "My Learning and Development Plans" attempt to fix this, but it's still early.</p>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- SECTION 4: COMPETITIVE LANDSCAPE -->
+<section id="competitive">
+  <div class="section-label">04 — Competitive Landscape</div>
+  <h2 class="section-title">Skills Domain: Who's Doing What</h2>
+  <p class="section-subtitle">Cornerstone faces competition from both full-suite HCM platforms and purpose-built skills intelligence vendors.</p>
+
+  <div class="comp-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Platform</th>
+          <th>Skills Approach</th>
+          <th>Strength vs. Cornerstone</th>
+          <th>Weakness vs. Cornerstone</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Fuel50</td>
+          <td>I/O psychologist-maintained ontology, career pathing focus</td>
+          <td>Deeper, expert-curated ontology; better career path UX</td>
+          <td>No integrated LMS or compliance engine</td>
+        </tr>
+        <tr>
+          <td>Workday</td>
+          <td>Skills Cloud built into HCM — auto-ingests skills from interactions</td>
+          <td>Natively embedded in HCM data; stronger workforce planning</td>
+          <td>Not as strong in learning content/delivery</td>
+        </tr>
+        <tr>
+          <td>Phenom</td>
+          <td>Skills ontology for talent acquisition + internal mobility</td>
+          <td>Better candidate-facing UX; hiring-focused intelligence</td>
+          <td>Not a learning platform</td>
+        </tr>
+        <tr>
+          <td>D2L / Brightspace</td>
+          <td>Skills tied to learning outcomes in education + enterprise</td>
+          <td>Learning science heritage; 2025 G2 Top 50</td>
+          <td>Less mature talent management suite</td>
+        </tr>
+        <tr>
+          <td>Bridge</td>
+          <td>30K+ skills database, auto-tagging, AI recommendations</td>
+          <td>Faster deployment (6 weeks); simpler admin UX</td>
+          <td>Smaller scale; less enterprise customization</td>
+        </tr>
+        <tr>
+          <td>TalentGuard</td>
+          <td>WorkforceGPT — AI copilot for competency frameworks</td>
+          <td>AI-automated framework generation at scale</td>
+          <td>Niche player; smaller customer base</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- SECTION 5: SOLUTION PROPOSALS -->
+<section id="solutions">
+  <div class="section-label">05 — Solution Proposals</div>
+  <h2 class="section-title">What I Would Build as Skills PM</h2>
+  <p class="section-subtitle">Actionable product initiatives that address the most critical customer pain points — grounded in my experience building platforms at UKG and Nutrabay.</p>
+
+  <div class="solution-card">
+    <h3>🎯 Solution 1: Skills Admin Command Center</h3>
+    <div class="tagline">Eliminate admin friction — make skills configuration a 10-minute task, not a 10-hour one</div>
+    <p>The #1 complaint is admin complexity. I'd build a unified admin dashboard specifically for skills management that replaces the fragmented, click-heavy workflows with a streamlined experience.</p>
+    <ul>
+      <li><strong>Visual Skills Mapper:</strong> Drag-and-drop interface to map skills to roles, with AI-suggested mappings that admins can accept/reject in bulk</li>
+      <li><strong>Taxonomy Health Dashboard:</strong> Show stale skills, unmapped roles, low-adoption skills, and duplicate entries — with one-click remediation actions</li>
+      <li><strong>Bulk Operations:</strong> Mass-assign, mass-update, mass-retire skills across the org without navigating multiple screens</li>
+      <li><strong>Configuration Wizard:</strong> Guided setup flow for new customers to go from zero to a working skills taxonomy in hours, not weeks</li>
+    </ul>
+    <div class="impact">💥 Expected Impact: Reduce admin time on skills config by 60% · Accelerate new customer time-to-value by 3x</div>
+  </div>
+
+  <div class="solution-card">
+    <h3>🧠 Solution 2: AI-Powered Skills Discovery Engine</h3>
+    <div class="tagline">Don't wait for employees to self-assess — infer skills from signals they already generate</div>
+    <p>Employee adoption of skills profiles is the Achilles' heel. Instead of relying on manual self-assessment, I'd build an always-on inference engine.</p>
+    <ul>
+      <li><strong>Multi-Signal Skill Inference:</strong> Auto-detect skills from completed courses, certifications, project assignments, performance reviews, and peer feedback — not just job titles</li>
+      <li><strong>Confidence Scoring:</strong> Each inferred skill gets a confidence score (Low/Medium/High) based on evidence density. Employees validate or dismiss with one tap</li>
+      <li><strong>"Nudge to Validate" Flows:</strong> Smart notifications that say "We think you've gained [Skill X] based on completing [Course Y] — confirm?" instead of asking employees to browse 53K skills</li>
+      <li><strong>Manager Endorsement Loop:</strong> Managers get a quarterly digest showing inferred skill changes on their team, with easy endorsement/correction flows</li>
+    </ul>
+    <div class="impact">💥 Expected Impact: Increase skill profile completion from ~30% to 70%+ · Reduce stale profiles by 80%</div>
+  </div>
+
+  <div class="solution-card">
+    <h3>📊 Solution 3: Skills Intelligence Dashboard</h3>
+    <div class="tagline">Answer "Do we have the skills we need?" in one click — not after 20 reports</div>
+    <p>Reporting is the #4 pain point. I'd build an executive-ready skills intelligence layer that directly connects skills data to business outcomes.</p>
+    <ul>
+      <li><strong>Org Skills Heatmap:</strong> Visual grid showing skill coverage by department, team, and role — with green/yellow/red risk indicators</li>
+      <li><strong>Skills → Training → Outcome Funnel:</strong> Track the full journey: skills gap identified → training assigned → course completed → skill proficiency improved → performance impact</li>
+      <li><strong>Future Skills Radar:</strong> Surface emerging skills from labor market data and map them against current org capabilities — showing which teams need to invest</li>
+      <li><strong>ROI Calculator:</strong> Quantify skills development investment against business metrics (attrition reduction, internal fill rate, time-to-productivity)</li>
+    </ul>
+    <div class="impact">💥 Expected Impact: Enable CHROs to make data-driven skills investment decisions · Increase internal fill rate by 15%</div>
+  </div>
+
+  <div class="solution-card">
+    <h3>🔄 Solution 4: Unified Skills Experience (Fixing the Fragmentation)</h3>
+    <div class="tagline">One language of skills across Learn, Elevate, and Transform — no more "acquired product" seams</div>
+    <p>The acquisition-driven fragmentation is a systemic issue. As Skills PM, I'd own the connective tissue that makes Galaxy feel like one product.</p>
+    <ul>
+      <li><strong>Skills API Gateway:</strong> Single, consistent skills API that all Galaxy products consume — ensuring "Communication Skills" means the same thing in Learning, Performance, and Recruiting</li>
+      <li><strong>Cross-Product Skill Events:</strong> When an employee's skill changes in any product (course completion in Learn, rating in Perform, endorsement in Elevate), all other products update in real-time</li>
+      <li><strong>Unified Skill Profile:</strong> One employee skill profile that's the single source of truth across the entire Galaxy suite — not fragmented across modules</li>
+      <li><strong>Skills Widget Library:</strong> Reusable UI components (skill badge, skill progress bar, skill gap indicator) that all product teams use — ensuring visual and behavioral consistency</li>
+    </ul>
+    <div class="impact">💥 Expected Impact: Eliminate "different meanings in different places" complaint · Reduce integration support tickets by 40%</div>
+  </div>
+
+  <div class="solution-card">
+    <h3>✨ Solution 5: Learner Skills Experience Redesign</h3>
+    <div class="tagline">Make skills tangible, visible, and motivating — not buried in admin menus</div>
+    <p>If learners don't engage with skills, the whole strategy fails. I'd redesign how skills surface in the learner's daily experience.</p>
+    <ul>
+      <li><strong>Skills Passport:</strong> A visual, sharable profile showing earned skills with evidence (courses, certifications, projects) — think LinkedIn Skills meets digital badges</li>
+      <li><strong>"Why This Matters" Context:</strong> Every skill recommendation explains its relevance: "This skill appears in 3 roles you're interested in" or "Your manager flagged this as a growth area"</li>
+      <li><strong>Skill Streaks & Momentum:</strong> Gamification layer showing consecutive weeks of skill development, with team leaderboards and manager shoutouts</li>
+      <li><strong>Career Path Simulator:</strong> "If you develop [these 3 skills], you'd qualify for [these 5 roles]" — interactive, visual, and tied to real internal job openings</li>
+    </ul>
+    <div class="impact">💥 Expected Impact: 3x increase in voluntary skill profile engagement · 25% boost in learning content consumption tied to skills</div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- SECTION 6: FIT ANALYSIS -->
+<section id="fit">
+  <div class="section-label">06 — Candidate Fit Analysis</div>
+  <h2 class="section-title">Why I'm the Right PM for This Role</h2>
+  <p class="section-subtitle">Direct mapping of job requirements to my experience at UKG and Nutrabay.</p>
+
+  <div class="fit-grid">
+    <div class="fit-card">
+      <div class="req-label">They Want</div>
+      <div class="req">5+ years PM experience building enterprise software</div>
+      <div class="match">✅ Senior PM at UKG (enterprise HR tech) + APM at Nutrabay (platform product)</div>
+    </div>
+    <div class="fit-card">
+      <div class="req-label">They Want</div>
+      <div class="req">Background in HR Technology — learning, talent management, skills</div>
+      <div class="match">✅ Currently own UKG Ready Learning — integrated Skill & Career Pathing features, built AI Course Recommendation Agent</div>
+    </div>
+    <div class="fit-card">
+      <div class="req-label">They Want</div>
+      <div class="req">Experience with vision/strategy docs, PRFAQs, PRDs</div>
+      <div class="match">✅ Led product strategy for Lean LMS, marketplace seller platform. Experience writing PRDs and product strategy at UKG</div>
+    </div>
+    <div class="fit-card">
+      <div class="req-label">They Want</div>
+      <div class="req">Worked in collaborative companies across time zones</div>
+      <div class="match">✅ UKG is a global enterprise with distributed teams. Worked cross-functionally with US-based stakeholders from India</div>
+    </div>
+    <div class="fit-card">
+      <div class="req-label">They Want</div>
+      <div class="req">Experience working directly with customers for large deployments</div>
+      <div class="match">✅ Conducted focus group sessions at Nutrabay. Drove customer satisfaction +22% at UKG through direct customer feedback loops</div>
+    </div>
+    <div class="fit-card">
+      <div class="req-label">They Want</div>
+      <div class="req">Hands-on, willing to prototype and ship fast</div>
+      <div class="match">✅ Built prototypes using Replit, Lovable, Bolt, Emergent. Created AI agents hands-on. Built seller platform prototype from scratch</div>
+    </div>
+    <div class="fit-card">
+      <div class="req-label">They Want</div>
+      <div class="req">Direct experience managing a "Skills" product area</div>
+      <div class="match">✅ Integrated Skill & Career Pathing features into UKG Ready Learning, boosting adoption by 5%. Built AI Course Recommendation Agent based on skill profiles</div>
+    </div>
+    <div class="fit-card">
+      <div class="req-label">They Want</div>
+      <div class="req">Agile software methodologies</div>
+      <div class="match">✅ Scrum Master for 20+ person team at Nutrabay. Agile-first approach at UKG with sprint planning and backlog management</div>
+    </div>
+  </div>
+
+  <div class="highlight-box" style="margin-top: 2rem;">
+    <h4>🏗️ The Differentiator: I'm a Builder, Not Just a Strategist</h4>
+    <p>Most PMs can write PRDs. What sets me apart is that I've actually <strong>built</strong> the things I spec. I prototyped Lean LMS using no-code tools. I built AI agents that recommend courses based on skill profiles. I built a seller platform prototype from scratch with automated KYC verification and a commission engine. For the Skills domain at Cornerstone, this means I can prototype solutions, validate with customers, and ship faster than a PM who relies entirely on eng to explore ideas.</p>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- SECTION 7: PRODUCT ROADMAP -->
+<section>
+  <div class="section-label">07 — Proposed 90-Day Plan</div>
+  <h2 class="section-title">First 90 Days as Skills PM</h2>
+  <p class="section-subtitle">How I'd approach the first three months to deliver early wins while building toward the bigger vision.</p>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="date">DAYS 1–30 — LISTEN & LEARN</div>
+      <h4>Deep Customer Immersion + Product Audit</h4>
+      <p>Shadow 10+ customer calls focused on skills implementation. Audit the current Skills Graph configuration flows and identify the top 5 admin friction points. Map the existing skills data pipeline across Learn, Elevate, and Transform. Build relationships with engineering, UX, and data science teams. Review Idea Lab submissions related to Skills.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="date">DAYS 30–60 — IDENTIFY & ALIGN</div>
+      <h4>Pain-to-Priority Framework + Quick Wins</h4>
+      <p>Deliver a "Skills Health Report" — a data-driven analysis of skill profile adoption rates, stale profiles, unmapped roles across the customer base. Ship 2–3 quick wins in admin workflows (bulk operations, better error messages, cleaner navigation). Align with Product leadership on Q3 roadmap priorities for Skills domain. Begin prototyping the Skills Admin Command Center concept.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="date">DAYS 60–90 — BUILD & VALIDATE</div>
+      <h4>First Feature Spec + Customer Validation</h4>
+      <p>Write PRFAQ for the Skills Discovery Engine (multi-signal inference). Prototype the concept using AI tools. Validate with 5 strategic customers. Present to Product leadership with customer quotes, competitive analysis, and projected impact. Begin sprint planning for Q4 delivery.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-box">
+    <h2>Let's Talk About Skills</h2>
+    <p>I've studied the product, understood the pain points, and prototyped solutions. I'd love to discuss how I can help Cornerstone make Skills the true connective tissue of Galaxy.</p>
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+      <span class="tag">harshit.mittal2904@gmail.com</span>
+      <span class="tag">+91 9958064219</span>
+      <span class="tag">linkedin.com/in/harshitmittal2904</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>Research compiled April 2026 · Sources: Cornerstone product pages, release notes, G2, Gartner Peer Insights, Capterra, competitive analysis</p>
+</footer>
+
+</body>
+</html>
